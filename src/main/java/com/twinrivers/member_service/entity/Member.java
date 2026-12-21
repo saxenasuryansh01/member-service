@@ -45,4 +45,7 @@ public class Member {
 
     @PastOrPresent(message = "Deceased date cannot be in the future")
     private LocalDate deceasedDate;
+
+    @Version
+    private Long version;
 }
