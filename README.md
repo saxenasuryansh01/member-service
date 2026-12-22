@@ -148,3 +148,34 @@ docker run -p 8080:8080 \
 ## AI Usage
 
 AI assistance was used for implementation planning, code review, and test design. The implementation and technical decisions were reviewed against the supplied assessment data. An automatic claim-code-to-care-gap mapping suggestion was rejected because the supplied metadata did not establish a valid clinical mapping.
+
+## Changelog
+
+### Stage 3 – Bulk SMS Export
+
+**Added**
+- Tenant-scoped CSV endpoint: `GET /api/v1/exports/sms`.
+- Separate mail follow-up endpoint: `GET /api/v1/exports/sms/mail-follow-up`.
+- Minimum vendor export fields: member reference and phone number.
+- Separate exclusion reporting for wrong-number and invalid/missing phone records.
+
+**Eligibility and Data Handling**
+- SMS export requires SMS consent, a valid phone number, no do-not-contact restriction, and no deceased status.
+- Members with `wrong_number` as their recorded `last_contact_outcome` are excluded from SMS delivery.
+- Phone numbers are normalized to digits before validation.
+- DNC and deceased members are excluded from both exports.
+
+**Validation Results**
+- SMS recipients: 26.
+- Wrong-number follow-ups: 22.
+- Invalid/missing phone follow-ups: 4.
+
+**Limitations**
+- Postal addresses were not available, so the follow-up export provides member references and exclusion reasons rather than a mailing-ready file.
+- Vendor message composition and delivery remain the vendor's responsibility.
+
+**Implementation**
+- Added `SmsExportService` and `SmsExportController`.
+- Reused existing member entities and repository.
+- No database schema changes or new dependencies.
+- Implemented in `feature/bulk-sms-export`; deployment status to be updated after validation.
